@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DawaScan — Plain-Language Rx & Lab Decoder</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: #18181b;
+      --card-glass: rgba(24, 24, 27, 0.78);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --teal: #14b8a6;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, rgba(20, 184, 166, 0.12), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.08), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 16px 14px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--emerald), var(--teal));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #042f2e;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pill-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .card {
+      background: var(--card-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lang-toggle {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #09090b;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--emerald-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .upload-zone {
+      border: 1.5px dashed rgba(20, 184, 166, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      background: rgba(20, 184, 166, 0.04);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      margin-bottom: 12px;
+    }
+
+    .upload-zone:hover { border-color: var(--teal); }
+
+    .upload-zone input { display: none; }
+
+    .upload-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #2dd4bf;
+      display: block;
+    }
+
+    .upload-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .preview-wrap {
+      display: none;
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .preview-wrap img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .clear-img {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(9, 9, 11, 0.85);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 96px;
+      background: #09090b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--text);
+      font-size: 14px;
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+    }
+
+    textarea:focus {
+      border-color: var(--teal);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald), var(--teal));
+      color: #042f2e;
+      grid-column: span 2;
+      font-size: 14px;
+    }
+
+    .btn-secondary {
+      background: #27272a;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost {
+      background: rgba(16, 185, 129, 0.1);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .results {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .headline {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ecfdf5;
+    }
+
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .slot-col {
+      background: #09090b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+    }
+
+    .slot-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: #2dd4bf;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .slot-pill {
+      font-size: 11px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 6px;
+      margin-bottom: 5px;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .slot-empty {
+      font-size: 11px;
+      color: #52525b;
+      text-align: center;
+    }
+
+    .med-card {
+      background: #09090b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .med-card:last-child { margin-bottom: 0; }
+
+    .med-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .med-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .food-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: #34d399;
+      white-space: nowrap;
+    }
+
+    .med-purpose {
+      font-size: 13px;
+      color: #d4d4d8;
+      margin-bottom: 4px;
+    }
+
+    .med-timing {
+      font-size: 12px;
+      color: #2dd4bf;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .med-caution {
+      font-size: 12px;
+      color: #fbbf24;
+      background: var(--amber-soft);
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+
+    .lab-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lab-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-Normal { background: var(--emerald-soft); color: #34d399; }
+    .status-Attention { background: var(--amber-soft); color: #fbbf24; }
+    .status-Consult { background: var(--rose-soft); color: #fb7185; }
+
+    .alert-item {
+      font-size: 13px;
+      color: #fecdd3;
+      background: var(--rose-soft);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .alert-item:last-child { margin-bottom: 0; }
+
+    .disclaimer {
+      font-size: 12px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #042f2e;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      display: none;
+      z-index: 50;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">D+</div>
+        <div>
+          <h1>DawaScan</h1>
+          <p>AI Rx &amp; Lab Plain-Language Decoder</p>
+        </div>
+      </div>
+      <span class="pill-badge">Gemini 2.5</span>
+    </header>
+
+    <section class="card">
+      <div class="section-title">
+        <span>1. Language &amp; Input</span>
+      </div>
+
+      <div class="lang-toggle" role="group" aria-label="Language selection">
+        <button type="button" class="lang-btn active" data-lang="bilingual">English + Roman Urdu</button>
+        <button type="button" class="lang-btn" data-lang="english">English</button>
+        <button type="button" class="lang-btn" data-lang="roman_urdu">Roman Urdu</button>
+      </div>
+
+      <label class="upload-zone" for="imageInput">
+        <input id="imageInput" type="file" accept="image/*" capture="environment" />
+        <span class="upload-label">Take Photo or Upload Rx / Lab Report</span>
+        <span class="upload-sub">Supports JPEG, PNG, WebP</span>
+      </label>
+
+      <div class="preview-wrap" id="previewWrap">
+        <img id="previewImg" alt="Prescription preview" />
+        <button type="button" class="clear-img" id="clearImgBtn">Remove</button>
+      </div>
+
+      <textarea id="rxText" placeholder="Paste prescription medicines or lab report values here..."></textarea>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="sampleBtn">Load Sample Rx &amp; Lab</button>
+        <button type="button" class="btn btn-secondary" id="clearBtn">Clear</button>
+        <button type="button" class="btn btn-primary" id="decodeBtn">Decode Prescription &amp; Build Schedule</button>
+      </div>
+    </section>
+
+    <section class="results" id="resultsSection">
+      <div class="card">
+        <div class="section-title"><span>Summary</span></div>
+        <p class="headline" id="summaryHeadline"></p>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Daily Dose Timeline</span></div>
+        <div class="timeline-grid" id="timelineGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Medicines Explained</span></div>
+        <div id="medicinesList"></div>
+      </div>
+
+      <div class="card" id="labsCard" style="display:none;">
+        <div class="section-title"><span>Lab Highlights</span></div>
+        <div id="labsList"></div>
+      </div>
+
+      <div class="card" id="alertsCard" style="display:none;">
+        <div class="section-title"><span>Safety Alerts</span></div>
+        <div id="alertsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Share &amp; Reminders</span></div>
+        <div class="btn-row" style="margin-top:0;">
+          <button type="button" class="btn btn-ghost" id="copyWhatsappBtn">Copy WhatsApp Care Card</button>
+          <button type="button" class="btn btn-ghost" id="downloadIcsBtn">Download Calendar (.ics)</button>
+        </div>
+      </div>
+
+      <div class="disclaimer" id="disclaimerBanner"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let selectedLang = "bilingual";
+    let lastDecoded = null;
+
+    const langBtns = document.querySelectorAll(".lang-btn");
+    const imageInput = document.getElementById("imageInput");
+    const previewWrap = document.getElementById("previewWrap");
+    const previewImg = document.getElementById("previewImg");
+    const clearImgBtn = document.getElementById("clearImgBtn");
+    const rxText = document.getElementById("rxText");
+    const sampleBtn = document.getElementById("sampleBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const decodeBtn = document.getElementById("decodeBtn");
+    const resultsSection = document.getElementById("resultsSection");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 2400);
+    }
+
+    langBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        langBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedLang = btn.dataset.lang;
+      });
+    });
+
+    imageInput.addEventListener("change", () => {
+      const file = imageInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewWrap.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    clearImgBtn.addEventListener("click", () => {
+      imageInput.value = "";
+      previewImg.src = "";
+      previewWrap.style.display = "none";
+    });
+
+    sampleBtn.addEventListener("click", () => {
+      rxText.value =
+        "Rx:\n1. Tab Augmentin 625mg — 1 tab BD x 5 days (after meal)\n" +
+        "2. Tab Panadol 500mg — 1 tab SOS for fever\n" +
+        "3. Cap Omeprazole 20mg — 1 cap HS (before dinner)\n\n" +
+        "Labs:\nFasting Blood Glucose: 118 mg/dL\nHemoglobin: 13.4 g/dL\nWBC Count: 12,400 /uL";
+      showToast("Sample prescription & lab loaded");
+    });
+
+    clearBtn.addEventListener("click", () => {
+      rxText.value = "";
+      imageInput.value = "";
+      previewWrap.style.display = "none";
+      resultsSection.style.display = "none";
+      lastDecoded = null;
+    });
+
+    decodeBtn.addEventListener("click", async () => {
+      const text = rxText.value.trim();
+      const file = imageInput.files[0];
+      if (!text && !file) {
+        showToast("Please paste text or upload a photo first");
+        return;
+      }
+
+      decodeBtn.disabled = true;
+      decodeBtn.textContent = "Decoding...";
+
+      try {
+        const formData = new FormData();
+        formData.append("language", selectedLang);
+        if (text) formData.append("prescription_text", text);
+        if (file) formData.append("image", file);
+
+        const res = await fetch("/api/decode", { method: "POST", body: formData });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || "Failed to decode");
+        }
+        const data = await res.json();
+        lastDecoded = data;
+        renderResults(data);
+      } catch (err) {
+        showToast(err.message || "Error decoding prescription");
+      } finally {
+        decodeBtn.disabled = false;
+        decodeBtn.textContent = "Decode Prescription & Build Schedule";
+      }
+    });
+
+    function renderResults(data) {
+      document.getElementById("summaryHeadline").textContent = data.summary_headline || "";
+      document.getElementById("disclaimerBanner").textContent = data.disclaimer || "";
+
+      // Timeline Grid
+      const slots = { Morning: [], Afternoon: [], Night: [] };
+      (data.medicines || []).forEach((m) => {
+        (m.slots || []).forEach((s) => {
+          if (slots[s]) slots[s].push(m.name.split("(")[0].trim());
+        });
+      });
+
+      const timelineGrid = document.getElementById("timelineGrid");
+      timelineGrid.innerHTML = ["Morning", "Afternoon", "Night"].map((slot) => {
+        const items = slots[slot];
+        const body = items.length
+          ? items.map((name) => `<div class="slot-pill">${escapeHtml(name)}</div>`).join("")
+          : `<div class="slot-empty">—</div>`;
+        return `<div class="slot-col"><div class="slot-header">${slot}</div>${body}</div>`;
+      }).join("");
+
+      // Medicines
+      const medsList = document.getElementById("medicinesList");
+      medsList.innerHTML = (data.medicines || []).map((m) => `
+        <div class="med-card">
+          <div class="med-top">
+            <div class="med-name">${escapeHtml(m.name)}</div>
+            <span class="food-badge">${escapeHtml(m.food_rule)}</span>
+          </div>
+          <div class="med-purpose">${escapeHtml(m.purpose_simple)}</div>
+          <div class="med-timing">${escapeHtml(m.dosage_timing)}</div>
+          ${m.caution ? `<div class="med-caution">Caution: ${escapeHtml(m.caution)}</div>` : ""}
+        </div>
+      `).join("");
+
+      // Labs
+      const labsCard = document.getElementById("labsCard");
+      const labsList = document.getElementById("labsList");
+      if (data.lab_highlights && data.lab_highlights.length) {
+        labsCard.style.display = "block";
+        labsList.innerHTML = data.lab_highlights.map((l) => {
+          const cls = l.status === "Normal" ? "status-Normal" : l.status === "Attention" ? "status-Attention" : "status-Consult";
+          return `
+            <div class="lab-row">
+              <div>
+                <div style="font-weight:700;font-size:14px;">${escapeHtml(l.test_name)} — ${escapeHtml(l.value)}</div>
+                <div style="font-size:12px;color:#a1a1aa;margin-top:2px;">${escapeHtml(l.plain_meaning)}</div>
+              </div>
+              <span class="status-pill ${cls}">${escapeHtml(l.status)}</span>
+            </div>
+          `;
+        }).join("");
+      } else {
+        labsCard.style.display = "none";
+      }
+
+      // Alerts
+      const alertsCard = document.getElementById("alertsCard");
+      const alertsList = document.getElementById("alertsList");
+      if (data.safety_alerts && data.safety_alerts.length) {
+        alertsCard.style.display = "block";
+        alertsList.innerHTML = data.safety_alerts.map((a) => `<div class="alert-item">${escapeHtml(a)}</div>`).join("");
+      } else {
+        alertsCard.style.display = "none";
+      }
+
+      resultsSection.style.display = "flex";
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.getElementById("copyWhatsappBtn").addEventListener("click", async () => {
+      if (!lastDecoded || !lastDecoded.whatsapp_care_card) return;
+      try {
+        await navigator.clipboard.writeText(lastDecoded.whatsapp_care_card);
+        showToast("WhatsApp Care Card copied!");
+      } catch {
+        showToast("Copy failed — please copy manually");
+      }
+    });
+
+    document.getElementById("downloadIcsBtn").addEventListener("click", () => {
+      if (!lastDecoded || !lastDecoded.medicines || !lastDecoded.medicines.length) {
+        showToast("No medicines to schedule");
+        return;
+      }
+
+      const slotHours = { Morning: "080000", Afternoon: "130000", Night: "210000" };
+      const today = new Date();
+      const yyyymmdd = today.toISOString().slice(0, 10).replace(/-/g, "");
+      let events = "";
+
+      lastDecoded.medicines.forEach((med, idx) => {
+        (med.slots || []).forEach((slot) => {
+          const hhmmss = slotHours[slot] || "090000";
+          events += [
+            "BEGIN:VEVENT",
+            `UID:dawascan-${yyyymmdd}-${idx}-${slot}@dawascan.app`,
+            `DTSTAMP:${yyyymmdd}T000000Z`,
+            `DTSTART:${yyyymmdd}T${hhmmss}`,
+            "DURATION:PT15M",
+            "RRULE:FREQ=DAILY;COUNT=7",
+            `SUMMARY:DawaScan: ${med.name} (${med.food_rule})`,
+            `DESCRIPTION:${med.dosage_timing} - ${med.purpose_simple}`,
+            "END:VEVENT"
+          ].join("\r\n") + "\r\n";
+        });
+      });
+
+      const icsContent = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//DawaScan//Daily Dose Scheduler//EN",
+        events.trimEnd(),
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "dawascan-reminders.ics";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Calendar reminders downloaded!");
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
