@@ -3,123 +3,103 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>DawaScan — Plain-Language Rx & Lab Decoder</title>
+  <title>DawaScan — Plain-Language Rx &amp; Lab Decoder</title>
   <style>
     :root {
       --bg: #09090b;
-      --card: #18181b;
-      --card-glass: rgba(24, 24, 27, 0.78);
+      --card: #111318;
+      --card-elevated: #18181b;
       --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
       --text: #fafafa;
+      --text-secondary: #d4d4d8;
       --muted: #a1a1aa;
       --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-hover: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
       --teal: #14b8a6;
       --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-soft: rgba(245, 158, 11, 0.12);
       --rose: #f43f5e;
-      --rose-soft: rgba(244, 63, 94, 0.14);
+      --rose-soft: rgba(244, 63, 94, 0.12);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top right, rgba(20, 184, 166, 0.12), transparent 45%),
-                  radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.08), transparent 45%),
-                  var(--bg);
+      background:
+        radial-gradient(ellipse 80% 50% at 85% -10%, rgba(16, 185, 129, 0.12), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 10% 100%, rgba(20, 184, 166, 0.08), transparent 60%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
-      line-height: 1.5;
-      padding: 16px 14px 48px;
+      line-height: 1.55;
+      padding: 16px 14px 56px;
       -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 540px;
+    .app-shell {
+      max-width: 720px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
-    .header {
+    /* Header */
+    .topbar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 2px;
+      gap: 12px;
+      padding: 4px 2px 6px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       background: linear-gradient(135deg, var(--emerald), var(--teal));
       display: grid;
       place-items: center;
+      color: #042f2e;
       font-weight: 800;
       font-size: 16px;
-      color: #042f2e;
-      box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+      letter-spacing: -0.03em;
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.25);
+      flex-shrink: 0;
     }
 
-    .brand h1 {
+    .brand-text h1 {
       font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.02em;
+      line-height: 1.2;
     }
 
-    .brand p {
+    .brand-text p {
       font-size: 12px;
       color: var(--muted);
     }
 
-    .pill-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--emerald-soft);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.25);
-    }
-
-    .card {
-      background: var(--card-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+    .lang-segmented {
+      display: inline-flex;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-
-    .section-title {
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .lang-toggle {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: #09090b;
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
     }
 
     .lang-btn {
@@ -128,113 +108,190 @@
       color: var(--muted);
       font-size: 12px;
       font-weight: 600;
-      padding: 8px 6px;
-      border-radius: 8px;
+      padding: 6px 10px;
+      border-radius: 7px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .lang-btn:hover {
+      color: var(--text);
     }
 
     .lang-btn.active {
       background: var(--emerald-soft);
       color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.3);
     }
 
-    .upload-zone {
-      border: 1.5px dashed rgba(20, 184, 166, 0.35);
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-      background: rgba(20, 184, 166, 0.04);
-      cursor: pointer;
-      transition: border-color 0.15s ease;
+    /* Cards */
+    .card {
+      background: rgba(17, 19, 24, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       margin-bottom: 12px;
     }
 
-    .upload-zone:hover { border-color: var(--teal); }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-    .upload-zone input { display: none; }
+    /* Dropzone */
+    .upload-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 20px 16px;
+      border: 1.5px dashed rgba(16, 185, 129, 0.35);
+      border-radius: var(--radius-md);
+      background: rgba(16, 185, 129, 0.04);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      margin-bottom: 14px;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .upload-zone input {
+      display: none;
+    }
+
+    .upload-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--emerald-soft);
+      color: #34d399;
+      display: grid;
+      place-items: center;
+      margin-bottom: 2px;
+    }
 
     .upload-label {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
-      color: #2dd4bf;
-      display: block;
+      color: var(--text);
     }
 
     .upload-sub {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
-      margin-top: 2px;
     }
 
+    /* Preview */
     .preview-wrap {
       display: none;
       position: relative;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #09090b;
     }
 
     .preview-wrap img {
       width: 100%;
-      max-height: 200px;
+      max-height: 220px;
       object-fit: cover;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+      display: block;
     }
 
     .clear-img {
       position: absolute;
-      top: 8px;
-      right: 8px;
+      top: 10px;
+      right: 10px;
       background: rgba(9, 9, 11, 0.85);
-      color: #fff;
-      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
 
+    .clear-img:hover {
+      background: rgba(244, 63, 94, 0.25);
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+
+    /* Textarea */
     textarea {
       width: 100%;
-      min-height: 96px;
-      background: #09090b;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      min-height: 112px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
       color: var(--text);
       font-size: 14px;
+      line-height: 1.5;
       resize: vertical;
       outline: none;
       font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea::placeholder {
+      color: #71717a;
     }
 
     textarea:focus {
-      border-color: var(--teal);
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
     }
 
-    .btn-row {
+    /* Buttons */
+    .actions-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
+      gap: 10px;
+      margin-top: 14px;
     }
 
     .btn {
       border: none;
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: transform 0.1s ease, opacity 0.15s ease;
+      gap: 8px;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
 
-    .btn:active { transform: scale(0.98); }
+    .btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn:active { transform: scale(0.985); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-primary {
@@ -242,141 +299,228 @@
       color: #042f2e;
       grid-column: span 2;
       font-size: 14px;
+      font-weight: 700;
+      padding: 14px 18px;
+      box-shadow: 0 4px 18px rgba(16, 185, 129, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
     }
 
     .btn-secondary {
+      background: var(--card-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
       background: #27272a;
       color: var(--text);
-      border: 1px solid var(--border);
     }
 
-    .btn-ghost {
-      background: rgba(16, 185, 129, 0.1);
+    .btn-care {
+      background: var(--emerald-soft);
       color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(16, 185, 129, 0.28);
     }
 
+    .btn-care:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    /* Results Care Brief */
     .results {
       display: none;
       flex-direction: column;
       gap: 14px;
     }
 
-    .headline {
-      font-size: 16px;
-      font-weight: 700;
-      color: #ecfdf5;
-    }
-
-    .timeline-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .summary-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(20, 184, 166, 0.06));
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
     }
 
+    .summary-headline {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ecfdf5;
+      line-height: 1.4;
+    }
+
+    .summary-disclaimer {
+      font-size: 12px;
+      color: #fde68a;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      line-height: 1.4;
+    }
+
+    /* Daily Dose Schedule */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .timeline-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .slot-col {
-      background: #09090b;
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 8px;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .slot-header {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       color: #2dd4bf;
       text-transform: uppercase;
-      margin-bottom: 6px;
-      text-align: center;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .slot-time {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: none;
     }
 
     .slot-pill {
-      font-size: 11px;
-      background: var(--card);
+      background: var(--card-elevated);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 6px;
-      margin-bottom: 5px;
-      text-align: center;
-      word-break: break-word;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .slot-med-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .slot-food-rule {
+      font-size: 11px;
+      color: #34d399;
     }
 
     .slot-empty {
-      font-size: 11px;
+      font-size: 12px;
       color: #52525b;
-      text-align: center;
+      padding: 4px 0;
+    }
+
+    /* Medicine Breakdown Cards */
+    .med-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .med-card {
-      background: #09090b;
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-
-    .med-card:last-child { margin-bottom: 0; }
 
     .med-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
+      gap: 10px;
     }
 
     .med-name {
       font-size: 15px;
       font-weight: 700;
-      color: #fff;
+      color: var(--text);
     }
 
     .food-badge {
       font-size: 11px;
       font-weight: 600;
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: var(--emerald-soft);
       color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.22);
       white-space: nowrap;
     }
 
     .med-purpose {
       font-size: 13px;
-      color: #d4d4d8;
-      margin-bottom: 4px;
+      color: var(--text-secondary);
     }
 
     .med-timing {
       font-size: 12px;
       color: #2dd4bf;
       font-weight: 600;
-      margin-bottom: 6px;
     }
 
     .med-caution {
       font-size: 12px;
       color: #fbbf24;
       background: var(--amber-soft);
-      padding: 6px 8px;
-      border-radius: 8px;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      margin-top: 2px;
     }
 
+    /* Lab Highlights */
     .lab-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
-      padding: 10px 0;
+      gap: 12px;
+      padding: 12px 0;
       border-bottom: 1px solid var(--border);
     }
 
-    .lab-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .lab-row:first-child { padding-top: 2px; }
+    .lab-row:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    .lab-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .lab-meaning {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
 
     .status-pill {
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 999px;
       white-space: nowrap;
     }
@@ -385,73 +529,78 @@
     .status-Attention { background: var(--amber-soft); color: #fbbf24; }
     .status-Consult { background: var(--rose-soft); color: #fb7185; }
 
+    /* Alerts */
     .alert-item {
       font-size: 13px;
       color: #fecdd3;
       background: var(--rose-soft);
       border: 1px solid rgba(244, 63, 94, 0.25);
-      border-radius: 10px;
-      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
       margin-bottom: 8px;
     }
 
     .alert-item:last-child { margin-bottom: 0; }
 
-    .disclaimer {
-      font-size: 12px;
-      color: #fde68a;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-      border-radius: 12px;
-      padding: 10px 12px;
-      text-align: center;
+    /* Action Bar */
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 440px) {
+      .action-bar {
+        grid-template-columns: 1fr;
+      }
     }
 
     .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      background: #10b981;
+      background: var(--emerald);
       color: #042f2e;
       font-weight: 700;
       font-size: 13px;
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 999px;
       display: none;
       z-index: 50;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <header class="header">
+  <main class="app-shell">
+    <header class="topbar">
       <div class="brand">
-        <div class="logo">D+</div>
-        <div>
+        <div class="brand-mark">D+</div>
+        <div class="brand-text">
           <h1>DawaScan</h1>
-          <p>AI Rx &amp; Lab Plain-Language Decoder</p>
+          <p>Plain-Language Rx &amp; Lab Decoder</p>
         </div>
       </div>
-      <span class="pill-badge">Gemini 2.5</span>
-    </header>
 
-    <section class="card">
-      <div class="section-title">
-        <span>1. Language &amp; Input</span>
-      </div>
-
-      <div class="lang-toggle" role="group" aria-label="Language selection">
-        <button type="button" class="lang-btn active" data-lang="bilingual">English + Roman Urdu</button>
+      <div class="lang-segmented" role="group" aria-label="Language selection">
+        <button type="button" class="lang-btn active" data-lang="bilingual">EN + Roman Urdu</button>
         <button type="button" class="lang-btn" data-lang="english">English</button>
         <button type="button" class="lang-btn" data-lang="roman_urdu">Roman Urdu</button>
       </div>
+    </header>
 
+    <section class="card">
       <label class="upload-zone" for="imageInput">
         <input id="imageInput" type="file" accept="image/*" capture="environment" />
-        <span class="upload-label">Take Photo or Upload Rx / Lab Report</span>
-        <span class="upload-sub">Supports JPEG, PNG, WebP</span>
+        <div class="upload-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </div>
+        <span class="upload-label">Take photo or upload prescription / lab sheet</span>
+        <span class="upload-sub">JPEG, PNG, WebP · Max 10 MB</span>
       </label>
 
       <div class="preview-wrap" id="previewWrap">
@@ -459,9 +608,9 @@
         <button type="button" class="clear-img" id="clearImgBtn">Remove</button>
       </div>
 
-      <textarea id="rxText" placeholder="Paste prescription medicines or lab report values here..."></textarea>
+      <textarea id="rxText" placeholder="Paste prescription medicines, dosage notes, or lab report values here..."></textarea>
 
-      <div class="btn-row">
+      <div class="actions-grid">
         <button type="button" class="btn btn-secondary" id="sampleBtn">Load Sample Rx &amp; Lab</button>
         <button type="button" class="btn btn-secondary" id="clearBtn">Clear</button>
         <button type="button" class="btn btn-primary" id="decodeBtn">Decode Prescription &amp; Build Schedule</button>
@@ -469,40 +618,43 @@
     </section>
 
     <section class="results" id="resultsSection">
-      <div class="card">
-        <div class="section-title"><span>Summary</span></div>
-        <p class="headline" id="summaryHeadline"></p>
+      <div class="summary-banner">
+        <p class="summary-headline" id="summaryHeadline"></p>
+        <p class="summary-disclaimer" id="disclaimerBanner"></p>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>Daily Dose Timeline</span></div>
+        <div class="card-header">
+          <span class="card-title">Daily Dose Schedule</span>
+        </div>
         <div class="timeline-grid" id="timelineGrid"></div>
       </div>
 
       <div class="card">
-        <div class="section-title"><span>Medicines Explained</span></div>
-        <div id="medicinesList"></div>
+        <div class="card-header">
+          <span class="card-title">Medicine Breakdown</span>
+        </div>
+        <div class="med-list" id="medicinesList"></div>
       </div>
 
       <div class="card" id="labsCard" style="display:none;">
-        <div class="section-title"><span>Lab Highlights</span></div>
+        <div class="card-header">
+          <span class="card-title">Lab Report Highlights</span>
+        </div>
         <div id="labsList"></div>
       </div>
 
       <div class="card" id="alertsCard" style="display:none;">
-        <div class="section-title"><span>Safety Alerts</span></div>
+        <div class="card-header">
+          <span class="card-title">Safety Alerts</span>
+        </div>
         <div id="alertsList"></div>
       </div>
 
-      <div class="card">
-        <div class="section-title"><span>Share &amp; Reminders</span></div>
-        <div class="btn-row" style="margin-top:0;">
-          <button type="button" class="btn btn-ghost" id="copyWhatsappBtn">Copy WhatsApp Care Card</button>
-          <button type="button" class="btn btn-ghost" id="downloadIcsBtn">Download Calendar (.ics)</button>
-        </div>
+      <div class="action-bar">
+        <button type="button" class="btn btn-care" id="copyWhatsappBtn">Copy WhatsApp Care Card</button>
+        <button type="button" class="btn btn-care" id="downloadIcsBtn">Download Calendar (.ics)</button>
       </div>
-
-      <div class="disclaimer" id="disclaimerBanner"></div>
     </section>
   </main>
 
@@ -607,13 +759,23 @@
 
     function renderResults(data) {
       document.getElementById("summaryHeadline").textContent = data.summary_headline || "";
-      document.getElementById("disclaimerBanner").textContent = data.disclaimer || "";
+      document.getElementById("disclaimerBanner").textContent = "⚠ " + (data.disclaimer || "");
 
-      // Timeline Grid
+      // Daily Dose Schedule
+      const slotMeta = {
+        Morning: "8:00 AM",
+        Afternoon: "1:00 PM",
+        Night: "9:00 PM"
+      };
       const slots = { Morning: [], Afternoon: [], Night: [] };
       (data.medicines || []).forEach((m) => {
         (m.slots || []).forEach((s) => {
-          if (slots[s]) slots[s].push(m.name.split("(")[0].trim());
+          if (slots[s]) {
+            slots[s].push({
+              name: m.name.split("(")[0].trim(),
+              foodRule: m.food_rule || ""
+            });
+          }
         });
       });
 
@@ -621,12 +783,25 @@
       timelineGrid.innerHTML = ["Morning", "Afternoon", "Night"].map((slot) => {
         const items = slots[slot];
         const body = items.length
-          ? items.map((name) => `<div class="slot-pill">${escapeHtml(name)}</div>`).join("")
-          : `<div class="slot-empty">—</div>`;
-        return `<div class="slot-col"><div class="slot-header">${slot}</div>${body}</div>`;
+          ? items.map((item) => `
+              <div class="slot-pill">
+                <span class="slot-med-name">${escapeHtml(item.name)}</span>
+                <span class="slot-food-rule">${escapeHtml(item.foodRule)}</span>
+              </div>
+            `).join("")
+          : `<div class="slot-empty">No doses</div>`;
+        return `
+          <div class="slot-col">
+            <div class="slot-header">
+              <span>${slot}</span>
+              <span class="slot-time">${slotMeta[slot]}</span>
+            </div>
+            ${body}
+          </div>
+        `;
       }).join("");
 
-      // Medicines
+      // Medicine Breakdown
       const medsList = document.getElementById("medicinesList");
       medsList.innerHTML = (data.medicines || []).map((m) => `
         <div class="med-card">
@@ -640,7 +815,7 @@
         </div>
       `).join("");
 
-      // Labs
+      // Lab Report Highlights
       const labsCard = document.getElementById("labsCard");
       const labsList = document.getElementById("labsList");
       if (data.lab_highlights && data.lab_highlights.length) {
@@ -650,8 +825,8 @@
           return `
             <div class="lab-row">
               <div>
-                <div style="font-weight:700;font-size:14px;">${escapeHtml(l.test_name)} — ${escapeHtml(l.value)}</div>
-                <div style="font-size:12px;color:#a1a1aa;margin-top:2px;">${escapeHtml(l.plain_meaning)}</div>
+                <div class="lab-name">${escapeHtml(l.test_name)} — ${escapeHtml(l.value)}</div>
+                <div class="lab-meaning">${escapeHtml(l.plain_meaning)}</div>
               </div>
               <span class="status-pill ${cls}">${escapeHtml(l.status)}</span>
             </div>
@@ -661,7 +836,7 @@
         labsCard.style.display = "none";
       }
 
-      // Alerts
+      // Safety Alerts
       const alertsCard = document.getElementById("alertsCard");
       const alertsList = document.getElementById("alertsList");
       if (data.safety_alerts && data.safety_alerts.length) {
